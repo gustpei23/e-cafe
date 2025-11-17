@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cadastre-se no E-Café para aproveitar nossos cafés especiais e fazer pedidos online.">
+    <title>Cadastro - E-Café</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .message {
+            animation: fadeIn 0.3s ease-in;
+            margin: 15px 0;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+        
+        .strength-bar {
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            margin-bottom: 0.3rem;
+            transition: all 0.3s;
+            width: 0%;
+        }
+        
+        .strength-text {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 0.2rem;
+        }
+        
+        .checkbox-group label {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .form-group input {
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            border-color: #8B4513;
+            box-shadow: 0 0 0 2px rgba(139, 69, 19, 0.1);
+        }
+        
+        .fa-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1><i class="fas fa-coffee"></i> E-Café</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Início</a></li>
+                <li><a href="/cardapio">Cardápio</a></li>
+                <li><a href="/conta">Minha Conta</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="/pedidos" class="btn cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    Carrinho
+                    <span class="cart-count">0</span>
+                </a>
+                <a href="/login" class="btn">
+                    <i class="fas fa-user"></i> Entrar
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="form-hero">
+            <div class="form-hero-content">
+                <h2>Criar sua conta</h2>
+                <p>Junte-se ao E-Café e descubra um mundo de sabores</p>
+            </div>
+        </section>
+
+        <div class="form-container">
+            <!-- Container para mensagens -->
+            <div id="messageContainer"></div>
+
+            <form id="cadastroForm" class="auth-form">
+                <div class="form-group">
+                    <label for="nome">
+                        <i class="fas fa-user"></i> Nome Completo
+                    </label>
+                    <input type="text" id="nome" placeholder="Digite seu nome completo" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input type="email" id="email" placeholder="seu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="senha">
+                        <i class="fas fa-lock"></i> Senha
+                    </label>
+                    <input type="password" id="senha" placeholder="Crie uma senha segura" required minlength="6">
+                    <div class="password-strength">
+                        <div class="strength-bar"></div>
+                        <span class="strength-text">Força da senha</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="telefone">
+                        <i class="fas fa-phone"></i> Telefone
+                    </label>
+                    <input type="tel" id="telefone" placeholder="(11) 99999-9999" required>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="termos" required>
+                    <label for="termos">Aceito os <a href="#">termos de uso</a> e <a href="#">política de privacidade</a></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+                    <i class="fas fa-user-plus"></i> Criar conta
+                </button>
+                
+                <div class="auth-links">
+                    <p>Já tem uma conta? <a href="/login">Faça login</a></p>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-coffee"></i> E-Café</h3>
+                <p>O melhor café com a praticidade de pedir online.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Horário de Funcionamento</h3>
+                <p>Segunda a Sábado: 7h às 20h</p>
+                <p>Domingo: 8h às 18h</p>
+            </div>
+            <div class="footer-section">
+                <h3>Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 E-Café - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cadastroForm = document.getElementById('cadastroForm');
+            const nomeInput = document.getElementById('nome');
+            const emailInput = document.getElementById('email');
+            const senhaInput = document.getElementById('senha');
+            const telefoneInput = document.getElementById('telefone');
+            const termosCheckbox = document.getElementById('termos');
+            const submitBtn = document.getElementById('submitBtn');
+            const messageContainer = document.getElementById('messageContainer');
+            
+            // URL base da API
+            const API_BASE_URL = 'http://localhost:3000';
+            console.log('🌐 URL Base da API:', API_BASE_URL);
+
+            // Função para mostrar mensagens
+            function showMessage(message, type = 'success') {
+                // Limpar mensagens anteriores
+                messageContainer.innerHTML = '';
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}`;
+                messageDiv.innerHTML = `
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    ${message}
+                `;
+                
+                messageContainer.appendChild(messageDiv);
+                
+                // Auto-remover após 5 segundos (apenas para sucesso)
+                if (type === 'success') {
+                    setTimeout(() => {
+                        if (messageDiv.parentNode) {
+                            messageDiv.remove();
+                        }
+                    }, 5000);
+                }
+            }
+
+            // Função para fazer cadastro
+            async function fazerCadastro(dados) {
+                try {
+                    // Mostrar loading no botão
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criando conta...';
+                    submitBtn.disabled = true;
+
+                    console.log('📤 Enviando requisição para:', `${API_BASE_URL}/api/usuarios/cadastro`);
+                    console.log('📝 Dados do cadastro:', { ...dados, senha: '***' });
+                    
+                    const response = await fetch(`${API_BASE_URL}/api/usuarios/cadastro`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(dados)
+                    });
+
+                    console.log('📨 Status da resposta:', response.status);
+                    
+                    const responseData = await response.json();
+                    console.log('📨 Resposta completa:', responseData);
+
+                    // Verificar se a resposta foi bem-sucedida
+                    if (!response.ok) {
+                        throw new Error(responseData.error || `Erro ${response.status}: ${response.statusText}`);
+                    }
+
+                    // Cadastro bem-sucedido
+                    console.log('✅ Cadastro bem-sucedido!');
+                    
+                    showMessage('✅ Cadastro realizado com sucesso! Redirecionando para login...', 'success');
+
+                    // ✅ CORREÇÃO: Redirecionar para login após sucesso
+                    setTimeout(() => {
+                        window.location.href = 'http://localhost:3000/login';
+                    }, 2000);
+
+                } catch (error) {
+                    console.error('❌ Erro no cadastro:', error);
+                    
+                    // Restaurar botão
+                    submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Criar conta';
+                    submitBtn.disabled = false;
+                    
+                    // Mostrar mensagem de erro específica
+                    let errorMessage = 'Erro ao fazer cadastro';
+                    
+                    if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                        errorMessage = 'Não foi possível conectar com o servidor. Verifique se o back-end está rodando.';
+                    } else if (error.message.includes('Email já cadastrado')) {
+                        errorMessage = 'Este email já está cadastrado. Tente fazer login ou use outro email.';
+                    } else {
+                        errorMessage = error.message;
+                    }
+                    
+                    showMessage(`❌ ${errorMessage}`, 'error');
+                }
+            }
+
+            // Validação de força da senha
+            senhaInput.addEventListener('input', function() {
+                const password = this.value;
+                const strengthBar = document.querySelector('.strength-bar');
+                const strengthText = document.querySelector('.strength-text');
+                
+                let strength = 0;
+                if (password.length > 0) strength += 25;
+                if (password.length > 6) strength += 25;
+                if (/[A-Z]/.test(password)) strength += 25;
+                if (/[0-9]/.test(password)) strength += 25;
+                
+                strengthBar.style.width = strength + '%';
+                
+                if (strength < 50) {
+                    strengthBar.style.backgroundColor = '#e74c3c';
+                    strengthText.textContent = 'Senha fraca';
+                } else if (strength < 75) {
+                    strengthBar.style.backgroundColor = '#f39c12';
+                    strengthText.textContent = 'Senha média';
+                } else {
+                    strengthBar.style.backgroundColor = '#2ecc71';
+                    strengthText.textContent = 'Senha forte';
+                }
+            });
+
+            // Formatação do telefone
+            telefoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 11) value = value.slice(0, 11);
+                
+                if (value.length > 0) {
+                    value = value.replace(/^(\d{2})(\d)/g, '($1) $2');
+                    if (value.length > 10) {
+                        value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                    } else {
+                        value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                    }
+                }
+                
+                e.target.value = value;
+            });
+
+            // Event listener para o formulário de cadastro
+            cadastroForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const nome = nomeInput.value.trim();
+                const email = emailInput.value.trim();
+                const senha = senhaInput.value;
+                const telefone = telefoneInput.value.trim();
+                
+                // Validações básicas
+                if (!nome || !email || !senha || !telefone) {
+                    showMessage('⚠️ Por favor, preencha todos os campos obrigatórios', 'error');
+                    return;
+                }
+                
+                if (!email.includes('@') || !email.includes('.')) {
+                    showMessage('⚠️ Por favor, insira um email válido', 'error');
+                    emailInput.focus();
+                    return;
+                }
+                
+                if (senha.length < 6) {
+                    showMessage('⚠️ A senha deve ter pelo menos 6 caracteres', 'error');
+                    senhaInput.focus();
+                    return;
+                }
+                
+                // Validar telefone (pelo menos 10 dígitos)
+                const telefoneNumeros = telefone.replace(/\D/g, '');
+                if (telefoneNumeros.length < 10) {
+                    showMessage('⚠️ Por favor, insira um telefone válido com DDD', 'error');
+                    telefoneInput.focus();
+                    return;
+                }
+                
+                if (!termosCheckbox.checked) {
+                    showMessage('⚠️ Você deve aceitar os termos de uso', 'error');
+                    return;
+                }
+                
+                console.log('📝 Tentando cadastro com:', { nome, email, telefone });
+                
+                const dadosCadastro = {
+                    nome: nome,
+                    email: email,
+                    senha: senha,
+                    telefone: telefone
+                };
+                
+                fazerCadastro(dadosCadastro);
+            });
+
+            // Focar no campo de nome ao carregar a página
+            nomeInput.focus();
+
+            // Verificar status da API
+            async function verificarStatusAPI() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/teste`);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        console.log('✅ API conectada:', data.message);
+                        showMessage('✅ Conectado com o servidor!', 'success');
+                        return true;
+                    } else {
+                        console.warn('⚠️ API retornou erro:', response.status);
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('❌ Não foi possível conectar com a API:', error);
+                    showMessage('❌ Servidor não encontrado. Certifique-se de que o back-end está rodando na porta 3000.', 'error');
+                    return false;
+                }
+            }
+
+            // Executar teste inicial
+            setTimeout(() => {
+                verificarStatusAPI();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

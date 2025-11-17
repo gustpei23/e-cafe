@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cardápio - E-Café - Nossos deliciosos cafés e acompanhamentos">
+    <title>Cardápio - E-Café</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .page-header {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(rgba(111, 78, 55, 0.9), rgba(111, 78, 55, 0.8)), url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .categories-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            padding: 0 1rem;
+        }
+
+        .category-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--cafe-color);
+            background: white;
+            color: var(--cafe-color);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: var(--cafe-color);
+            color: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: 0 1rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card.new::before {
+            content: 'Novo';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--cafe-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-category {
+            color: var(--cafe-light);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--cafe-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .product-description {
+            color: var(--text-color);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--cafe-color);
+            margin-bottom: 1rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-quantity {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f8f8f8;
+            border-radius: 8px;
+            padding: 0.5rem;
+        }
+
+        .btn-quantity button {
+            background: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-quantity button:hover {
+            background: var(--cafe-lighter);
+        }
+
+        .quantity {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--cafe-light);
+            grid-column: 1 / -1;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-state {
+            text-align: center;
+            padding: 3rem;
+            color: #dc3545;
+            grid-column: 1 / -1;
+        }
+
+        .error-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--cafe-light);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .cart-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--cafe-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .categories-nav {
+                gap: 0.5rem;
+            }
+
+            .category-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .product-actions {
+                flex-direction: column;
+            }
+
+            .btn-quantity {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-btn {
+                padding: 0.5rem 0.8rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1><i class="fas fa-coffee"></i> E-Café</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Início</a></li>
+                <li><a href="/cardapio" class="active">Cardápio</a></li>
+                <li><a href="/conta">Minha Conta</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="/pedidos" class="btn cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    Carrinho
+                    <span class="cart-count">0</span>
+                </a>
+                <button id="logoutBtn" class="btn" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+                <a href="/login" class="btn" id="loginButton">
+                    <i class="fas fa-user"></i> Entrar
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="page-header-content">
+                <h1>Nosso Cardápio</h1>
+                <p>Descubra nossos deliciosos cafés e acompanhamentos</p>
+            </div>
+        </section>
+
+        <div class="categories-nav">
+            <button class="category-btn active" data-category="todos">Todos</button>
+            <button class="category-btn" data-category="cafes">Cafés</button>
+            <button class="category-btn" data-category="bolos">Bolos</button>
+            <button class="category-btn" data-category="salgados">Salgados</button>
+            <button class="category-btn" data-category="sucos">Sucos</button>
+            <button class="category-btn" data-category="chas">Chás</button>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <div class="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Carregando cardápio...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-coffee"></i> E-Café</h3>
+                <p>O melhor café com a praticidade de pedir online.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Horário de Funcionamento</h3>
+                <p>Segunda a Sábado: 7h às 20h</p>
+                <p>Domingo: 8h às 18h</p>
+            </div>
+            <div class="footer-section">
+                <h3>Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 E-Café - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Configurações
+        let produtos = [];
+        let categoriaAtiva = 'todos';
+
+        // Atualizar contador do carrinho usando auth.js
+        function atualizarContadorCarrinho() {
+            if (window.authUtils) {
+                window.authUtils.atualizarContadorCarrinho();
+            }
+        }
+
+        // Mostrar notificação
+        function mostrarNotificacao(mensagem, tipo = 'success') {
+            if (window.authUtils) {
+                window.authUtils.mostrarMensagem(mensagem, tipo);
+            } else {
+                // Fallback caso auth.js não esteja carregado
+                const notificacao = document.createElement('div');
+                notificacao.className = `cart-notification ${tipo === 'error' ? 'error' : ''}`;
+                notificacao.innerHTML = `
+                    <i class="fas ${tipo === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>
+                    ${mensagem}
+                `;
+                
+                if (tipo === 'error') {
+                    notificacao.style.background = '#dc3545';
+                }
+                
+                document.body.appendChild(notificacao);
+                
+                setTimeout(() => {
+                    notificacao.remove();
+                }, 3000);
+            }
+        }
+
+        // Carregar produtos da API
+        async function carregarProdutos() {
+            const productsGrid = document.getElementById('productsGrid');
+            
+            try {
+                console.log('🔄 Carregando produtos da API...');
+                
+                const response = await fetch('/api/produtos');
+                
+                if (!response.ok) {
+                    throw new Error(`Erro ${response.status} ao carregar produtos`);
+                }
+                
+                const data = await response.json();
+                produtos = data.produtos || data;
+                console.log(`✅ ${produtos.length} produtos carregados:`, produtos);
+                
+                if (produtos.length === 0) {
+                    productsGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-coffee"></i>
+                            <h3>Nenhum produto disponível</h3>
+                            <p>O cardápio está vazio no momento.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                exibirProdutos(produtos);
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar produtos:', error);
+                productsGrid.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Erro ao carregar cardápio</h3>
+                        <p>${error.message}</p>
+                        <button onclick="carregarProdutos()" class="btn btn-primary">Tentar Novamente</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Exibir produtos na grid
+        function exibirProdutos(listaProdutos) {
+            const productsGrid = document.getElementById('productsGrid');
+            
+            if (!listaProdutos || listaProdutos.length === 0) {
+                productsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-coffee"></i>
+                        <h3>Nenhum produto encontrado</h3>
+                        <p>Tente selecionar outra categoria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const produtosFiltrados = categoriaAtiva === 'todos' 
+                ? listaProdutos 
+                : listaProdutos.filter(produto => produto.categoria === categoriaAtiva);
+
+            if (produtosFiltrados.length === 0) {
+                productsGrid.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>Nenhum produto nesta categoria</h3>
+                        <p>Tente selecionar outra categoria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Obter carrinho atual
+            const carrinho = window.authUtils ? window.authUtils.obterCarrinho() : [];
+
+            productsGrid.innerHTML = produtosFiltrados.map(produto => {
+                const produtoNoCarrinho = carrinho.find(item => item.id === produto.id);
+                const quantidade = produtoNoCarrinho ? produtoNoCarrinho.quantidade : 0;
+
+                // Tratamento para imagem
+                const imagemUrl = produto.imagem_url && produto.imagem_url.trim() !== '' 
+                    ? produto.imagem_url 
+                    : 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80';
+
+                // Tratamento para produto novo
+                const isNovo = produto.novo === 1 || produto.novo === true;
+
+                // Descrição padrão
+                const descricao = produto.descricao && produto.descricao.trim() !== '' 
+                    ? produto.descricao 
+                    : 'Delicioso produto preparado com ingredientes selecionados.';
+
+                return `
+                    <div class="product-card ${isNovo ? 'new' : ''}">
+                        <img src="${imagemUrl}" alt="${produto.nome}" class="product-image" 
+                             onerror="this.src='https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80'">
+                        <div class="product-info">
+                            <div class="product-category">${formatarCategoria(produto.categoria)}</div>
+                            <h3 class="product-name">${produto.nome}</h3>
+                            <p class="product-description">${descricao}</p>
+                            <div class="product-price">R$ ${produto.preco.toFixed(2).replace('.', ',')}</div>
+                            <div class="product-actions">
+                                <div class="btn-quantity">
+                                    <button onclick="alterarQuantidade(${produto.id}, -1)" ${quantidade === 0 ? 'disabled' : ''}>
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="quantity">${quantidade}</span>
+                                    <button onclick="alterarQuantidade(${produto.id}, 1)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <button class="btn btn-primary" onclick="adicionarAoCarrinho(${produto.id})" ${quantidade > 0 ? 'style="display:none;"' : ''}>
+                                    <i class="fas fa-cart-plus"></i> Adicionar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Formatador de categoria
+        function formatarCategoria(categoria) {
+            const categorias = {
+                'cafes': 'Cafés Especiais',
+                'bolos': 'Bolos',
+                'salgados': 'Salgados',
+                'sucos': 'Sucos Naturais',
+                'chas': 'Chás'
+            };
+            return categorias[categoria] || categoria;
+        }
+
+        // Alterar quantidade no carrinho
+        function alterarQuantidade(produtoId, mudanca) {
+            // Verificar se está logado
+            if (!window.authUtils || !window.authUtils.verificarEstadoLogin()) {
+                mostrarNotificacao('Faça login para adicionar itens ao carrinho', 'error');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 2000);
+                return;
+            }
+
+            const produto = produtos.find(p => p.id === produtoId);
+            if (!produto) {
+                console.error('❌ Produto não encontrado:', produtoId);
+                mostrarNotificacao('Erro: Produto não encontrado', 'error');
+                return;
+            }
+
+            const carrinho = window.authUtils.obterCarrinho();
+            let itemCarrinho = carrinho.find(item => item.id === produtoId);
+            
+            if (!itemCarrinho && mudanca > 0) {
+                // Usar a função do auth.js para adicionar
+                const sucesso = window.authUtils.adicionarAoCarrinho(produto);
+                if (sucesso) {
+                    exibirProdutos(produtos);
+                }
+                return;
+            }
+
+            if (itemCarrinho) {
+                const novaQuantidade = itemCarrinho.quantidade + mudanca;
+                
+                if (novaQuantidade <= 0) {
+                    // Remover item
+                    window.authUtils.removerDoCarrinho(produtoId);
+                    mostrarNotificacao('❌ Item removido do carrinho');
+                } else {
+                    // Atualizar quantidade
+                    window.authUtils.atualizarQuantidadeCarrinho(produtoId, novaQuantidade);
+                    mostrarNotificacao(`🛒 ${produto.nome}: ${novaQuantidade} unidade(s)`);
+                }
+                
+                // Atualizar interface
+                atualizarContadorCarrinho();
+                exibirProdutos(produtos);
+            }
+        }
+
+        // Adicionar ao carrinho (função rápida)
+        function adicionarAoCarrinho(produtoId) {
+            alterarQuantidade(produtoId, 1);
+        }
+
+        // Filtrar por categoria
+        function filtrarPorCategoria(categoria) {
+            categoriaAtiva = categoria;
+            
+            // Atualizar botões ativos
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === categoria);
+            });
+            
+            // Exibir produtos filtrados
+            exibirProdutos(produtos);
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🏪 Iniciando carregamento do cardápio...');
+            
+            // Configurar botão de logout
+            const logoutBtn = document.getElementById('logoutBtn');
+            const loginBtn = document.getElementById('loginButton');
+            
+            // Verificar autenticação e atualizar UI
+            if (window.authUtils && window.authUtils.verificarEstadoLogin()) {
+                logoutBtn.style.display = 'inline-block';
+                loginBtn.style.display = 'none';
+                
+                logoutBtn.addEventListener('click', function() {
+                    window.authUtils.fazerLogout();
+                });
+            } else {
+                logoutBtn.style.display = 'none';
+                loginBtn.style.display = 'inline-block';
+            }
+            
+            // Carregar produtos
+            carregarProdutos();
+            
+            // Atualizar contador do carrinho
+            atualizarContadorCarrinho();
+            
+            // Configurar eventos dos botões de categoria
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filtrarPorCategoria(this.dataset.category);
+                });
+            });
+        });
+
+        // Função global para debug
+        window.debugCarrinho = function() {
+            console.log('🛒 Carrinho atual:', window.authUtils ? window.authUtils.obterCarrinho() : []);
+            console.log('📦 Produtos carregados:', produtos);
+            console.log('🎯 Categoria ativa:', categoriaAtiva);
+        };
+
+        // Função para forçar recarregamento dos produtos
+        window.recarregarCardapio = function() {
+            console.log('🔄 Forçando recarregamento do cardápio...');
+            carregarProdutos();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Minha Conta - E-Café - Gerencie suas informações pessoais e preferências">
+    <title>Minha Conta - E-Café</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* SEU CSS EXISTENTE PERMANECE IGUAL */
+        .page-header {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(rgba(111, 78, 55, 0.9), rgba(111, 78, 55, 0.8)), url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') center/cover;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .account-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: 0 1rem;
+        }
+
+        .account-sidebar {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .account-nav {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .account-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .account-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .account-nav a:hover,
+        .account-nav a.active {
+            background-color: var(--cafe-lighter);
+            color: var(--cafe-color);
+        }
+
+        .account-nav i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 1.5rem 0;
+            border-top: 1px solid #eee;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--cafe-color), var(--cafe-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--cafe-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .user-email {
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        .account-content {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            color: var(--cafe-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .preferences-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .preference-card {
+            background: #f9f5f0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e9e1d8;
+        }
+
+        .preference-card h4 {
+            color: var(--cafe-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .preference-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .preference-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .preference-option input {
+            margin: 0;
+        }
+
+        .order-history {
+            margin-top: 2rem;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        .order-item:hover {
+            border-color: var(--cafe-lighter);
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-info h4 {
+            color: var(--cafe-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .order-details {
+            color: var(--text-color);
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .order-status {
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-recebido {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-preparando {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-cancelado {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--cafe-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: var(--cafe-color);
+        }
+
+        .security-alert {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .security-alert i {
+            color: #f39c12;
+            font-size: 1.2rem;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            margin-bottom: 0.3rem;
+            transition: all 0.3s;
+        }
+
+        .strength-text {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .body-blocked {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-size: 1.2rem;
+            color: var(--cafe-color);
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .account-container {
+                grid-template-columns: 1fr;
+            }
+
+            .account-sidebar {
+                order: 2;
+            }
+
+            .account-content {
+                order: 1;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .preferences-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .order-status {
+                align-self: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .account-nav a {
+                padding: 0.8rem;
+                font-size: 0.9rem;
+            }
+
+            .user-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1><i class="fas fa-coffee"></i> E-Café</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="../index.html">Início</a></li>
+                <li><a href="/cardapio">Cardápio</a></li>
+                <li><a href="/conta" class="active">Minha Conta</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="/pedidos" class="btn cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    Carrinho
+                    <span class="cart-count">0</span>
+                </a>
+                <button id="logoutBtn" class="btn">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="page-header-content">
+                <h1>Minha Conta</h1>
+                <p>Gerencie suas informações e preferências</p>
+            </div>
+        </section>
+
+        <div class="account-container">
+            <!-- Sidebar de Navegação -->
+            <div class="account-sidebar">
+                <ul class="account-nav">
+                    <li><a href="#perfil" class="active" data-tab="perfil">
+                        <i class="fas fa-user"></i>Meu Perfil
+                    </a></li>
+                    <li><a href="#preferencias" data-tab="preferencias">
+                        <i class="fas fa-cog"></i>Preferências
+                    </a></li>
+                    <li><a href="#pedidos" data-tab="pedidos">
+                        <i class="fas fa-clipboard-list"></i>Meus Pedidos
+                    </a></li>
+                    <li><a href="#seguranca" data-tab="seguranca">
+                        <i class="fas fa-shield-alt"></i>Segurança
+                    </a></li>
+                </ul>
+
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-name" id="sidebarUserName">Carregando...</div>
+                    <div class="user-email" id="sidebarUserEmail">Carregando...</div>
+                    <!-- Adicionando data de nascimento na sidebar -->
+                    <div class="user-birthday" id="sidebarUserBirthday" style="font-size: 0.8rem; color: var(--cafe-light); margin-top: 0.5rem;"></div>
+                </div>
+            </div>
+
+            <!-- Conteúdo Principal -->
+            <div class="account-content">
+                <!-- Aba: Meu Perfil -->
+                <div id="perfil-tab" class="tab-content active">
+                    <h2 class="section-title">Meu Perfil</h2>
+                    <form id="profile-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="nome">
+                                    <i class="fas fa-user"></i> Nome Completo
+                                </label>
+                                <input type="text" id="nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">
+                                    <i class="fas fa-envelope"></i> Email
+                                </label>
+                                <input type="email" id="email" required readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefone">
+                                    <i class="fas fa-phone"></i> Telefone
+                                </label>
+                                <input type="tel" id="telefone">
+                            </div>
+                            <div class="form-group">
+                                <label for="data-nascimento">
+                                    <i class="fas fa-birthday-cake"></i> Data de Nascimento
+                                </label>
+                                <input type="date" id="data-nascimento">
+                            </div>
+                        </div>
+                        
+                        <h3 class="section-title" style="font-size: 1.2rem;">Endereço de Entrega</h3>
+                        <div class="form-group">
+                            <label for="endereco">Endereço Completo</label>
+                            <input type="text" id="endereco" placeholder="Digite seu endereço completo">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" id="cancelEditBtn">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Aba: Preferências -->
+                <div id="preferencias-tab" class="tab-content">
+                    <h2 class="section-title">Preferências</h2>
+                    <div class="preferences-grid">
+                        <div class="preference-card">
+                            <h4><i class="fas fa-coffee"></i> Preferências de Café</h4>
+                            <div class="preference-options">
+                                <label class="preference-option">
+                                    <input type="checkbox" name="cafe" value="expresso"> Café Expresso
+                                </label>
+                                <label class="preference-option">
+                                    <input type="checkbox" name="cafe" value="cappuccino"> Cappuccino
+                                </label>
+                                <label class="preference-option">
+                                    <input type="checkbox" name="cafe" value="latte"> Latte Macchiato
+                                </label>
+                                <label class="preference-option">
+                                    <input type="checkbox" name="cafe" value="mocha"> Mocha
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="preference-card">
+                            <h4><i class="fas fa-utensils"></i> Preferências de Acompanhamentos</h4>
+                            <div class="preference-options">
+                                <label class="preference-option">
+                                    <input type="checkbox" name="acompanhamento" value="bolo"> Bolos
+                                </label>
+                                <label class="preference-option">
+                                    <input type="checkbox" name="acompanhamento" value="salgado"> Salgados
+                                </label>
+                                <label class="preference-option">
+                                    <input type="checkbox" name="acompanhamento" value="suco"> Sucos
+                                </label>
+                                <label class="preference-option">
+                                    <input type="checkbox" name="acompanhamento" value="cha"> Chás
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" id="resetPreferencesBtn">Redefinir</button>
+                        <button type="button" class="btn btn-primary" id="savePreferencesBtn">Salvar Preferências</button>
+                    </div>
+                </div>
+
+                <!-- Aba: Meus Pedidos -->
+                <div id="pedidos-tab" class="tab-content">
+                    <h2 class="section-title">Meus Pedidos Recentes</h2>
+                    <div class="order-history" id="ordersList">
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <h3>Nenhum pedido encontrado</h3>
+                            <p>Você ainda não fez nenhum pedido.</p>
+                            <a href="cardapio.html" class="btn btn-primary">Fazer Primeiro Pedido</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aba: Segurança -->
+                <div id="seguranca-tab" class="tab-content">
+                    <h2 class="section-title">Segurança da Conta</h2>
+                    
+                    <div class="security-alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>Último acesso:</strong> <span id="lastAccess">Carregando...</span>
+                        </div>
+                    </div>
+
+                    <form id="security-form">
+                        <div class="form-group">
+                            <label for="senha-atual">
+                                <i class="fas fa-lock"></i> Senha Atual
+                            </label>
+                            <input type="password" id="senha-atual" placeholder="Digite sua senha atual" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nova-senha">
+                                <i class="fas fa-key"></i> Nova Senha
+                            </label>
+                            <input type="password" id="nova-senha" placeholder="Digite a nova senha (mínimo 6 caracteres)" required minlength="6">
+                            <div class="password-strength">
+                                <div class="strength-bar"></div>
+                                <span class="strength-text">Força da senha</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmar-senha">
+                                <i class="fas fa-key"></i> Confirmar Nova Senha
+                            </label>
+                            <input type="password" id="confirmar-senha" placeholder="Confirme a nova senha" required minlength="6">
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" id="cancelSecurityBtn">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" id="submitSecurityBtn">Alterar Senha</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-coffee"></i> E-Café</h3>
+                <p>O melhor café com a praticidade de pedir online.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Horário de Funcionamento</h3>
+                <p>Segunda a Sábado: 7h às 20h</p>
+                <p>Domingo: 8h às 18h</p>
+            </div>
+            <div class="footer-section">
+                <h3>Redes Sociais</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 E-Café - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Configurações
+        const API_BASE_URL = window.location.origin;
+        let usuario = null;
+        let sessionId = null;
+        let perfilOriginal = null;
+
+        // Função para mostrar mensagens
+        function showMessage(message, type = 'success') {
+            const existingMessage = document.querySelector('.message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+
+        // Função para converter data do formato DD/MM/YYYY para YYYY-MM-DD (formato do input date)
+        function formatarDataParaInput(dataBrasileira) {
+            if (!dataBrasileira) return '';
+            
+            const partes = dataBrasileira.split('/');
+            if (partes.length === 3) {
+                const [dia, mes, ano] = partes;
+                return `${ano}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+            }
+            
+            return dataBrasileira;
+        }
+
+        // Função para formatar data completa em português
+        function formatarDataCompleta(dataBrasileira) {
+            if (!dataBrasileira) return 'Não informada';
+            
+            const partes = dataBrasileira.split('/');
+            if (partes.length === 3) {
+                const [dia, mes, ano] = partes;
+                const data = new Date(`${ano}-${mes}-${dia}`);
+                
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                
+                return data.toLocaleDateString('pt-BR', options);
+            }
+            
+            return dataBrasileira;
+        }
+
+        // Função para calcular idade a partir da data de nascimento
+        function calcularIdade(dataNascimento) {
+            if (!dataNascimento) return '';
+            
+            const partes = dataNascimento.split('/');
+            if (partes.length === 3) {
+                const [dia, mes, ano] = partes;
+                const hoje = new Date();
+                const nascimento = new Date(ano, mes - 1, dia);
+                let idade = hoje.getFullYear() - nascimento.getFullYear();
+                
+                const mesAtual = hoje.getMonth();
+                const diaAtual = hoje.getDate();
+                
+                if (mesAtual < (mes - 1) || (mesAtual === (mes - 1) && diaAtual < dia)) {
+                    idade--;
+                }
+                
+                return `${idade} anos`;
+            }
+            
+            return '';
+        }
+
+        // Verificar se o usuário está logado
+        function verificarLogin() {
+            usuario = JSON.parse(localStorage.getItem('usuario'));
+            sessionId = localStorage.getItem('sessionId');
+
+            if (!usuario || !sessionId) {
+                console.log('❌ Usuário não logado - Redirecionando para login');
+                showMessage('⚠️ Você precisa fazer login para acessar esta página', 'error');
+                window.location.href = 'http://localhost:3000/login';
+                return false;
+            }
+
+            console.log('👤 Usuário logado:', usuario.nome);
+            return true;
+        }
+
+        // Verificar se a resposta indica sessão expirada
+        function verificarRespostaAuth(response) {
+            if (response.status === 401) {
+                showMessage('❌ Sessão expirada. Faça login novamente.', 'error');
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('sessionId');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 2000);
+                return false;
+            }
+            return true;
+        }
+
+        // Carregar informações do perfil
+        async function carregarPerfil() {
+            if (!verificarLogin()) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/usuarios/perfil`, {
+                    headers: {
+                        'session-id': sessionId
+                    }
+                });
+
+                if (!verificarRespostaAuth(response)) return;
+
+                if (!response.ok) {
+                    throw new Error('Erro ao carregar perfil');
+                }
+
+                const perfil = await response.json();
+                console.log('📋 Perfil carregado:', perfil);
+
+                // Salvar perfil original para comparação
+                perfilOriginal = { ...perfil };
+
+                // Atualizar interface
+                atualizarInterface(perfil);
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar perfil:', error);
+                showMessage('❌ Erro ao carregar perfil', 'error');
+            }
+        }
+
+        // Atualizar interface com dados do usuário
+        function atualizarInterface(perfil) {
+            // Sidebar
+            document.getElementById('sidebarUserName').textContent = perfil.nome;
+            document.getElementById('sidebarUserEmail').textContent = perfil.email;
+            
+            // Adicionar data de nascimento formatada na sidebar
+            if (perfil.data_nascimento) {
+                const dataCompleta = formatarDataCompleta(perfil.data_nascimento);
+                const idade = calcularIdade(perfil.data_nascimento);
+                document.getElementById('sidebarUserBirthday').innerHTML = 
+                    `<i class="fas fa-birthday-cake"></i> ${dataCompleta}${idade ? ` (${idade})` : ''}`;
+            }
+
+            // Formulário de perfil
+            document.getElementById('nome').value = perfil.nome || '';
+            document.getElementById('email').value = perfil.email || '';
+            document.getElementById('telefone').value = perfil.telefone || '';
+            
+            // Converter data para formato do input (YYYY-MM-DD) e preencher o campo
+            const dataInput = formatarDataParaInput(perfil.data_nascimento);
+            document.getElementById('data-nascimento').value = dataInput;
+            
+            document.getElementById('endereco').value = perfil.endereco || '';
+
+            // Último acesso
+            document.getElementById('lastAccess').textContent = new Date().toLocaleString('pt-BR');
+        }
+
+        // Carregar pedidos do usuário
+        async function carregarPedidos() {
+            if (!verificarLogin()) return;
+
+            try {
+                console.log('📦 Carregando pedidos do usuário...');
+                
+                const response = await fetch(`${API_BASE_URL}/api/pedidos`, {
+                    headers: {
+                        'session-id': sessionId
+                    }
+                });
+
+                if (!verificarRespostaAuth(response)) return;
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Erro ao carregar pedidos: ${response.status} - ${errorText}`);
+                }
+
+                const pedidos = await response.json();
+                console.log(`✅ ${pedidos.length} pedidos carregados:`, pedidos);
+                exibirPedidos(pedidos);
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar pedidos:', error);
+                document.getElementById('ordersList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h3>Erro ao carregar pedidos</h3>
+                        <p>${error.message}</p>
+                        <button onclick="carregarPedidos()" class="btn btn-primary">Tentar Novamente</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Exibir pedidos na interface
+        function exibirPedidos(pedidos) {
+            const ordersList = document.getElementById('ordersList');
+            
+            if (!pedidos || pedidos.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <h3>Nenhum pedido encontrado</h3>
+                        <p>Você ainda não fez nenhum pedido.</p>
+                        <a href="cardapio.html" class="btn btn-primary">Fazer Primeiro Pedido</a>
+                    </div>
+                `;
+                return;
+            }
+
+            ordersList.innerHTML = pedidos.map(pedido => {
+                // Formatar data e hora
+                const dataPedido = new Date(pedido.data_pedido);
+                const dataFormatada = dataPedido.toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // Formatar total
+                const total = pedido.total ? `R$ ${pedido.total.toFixed(2)}` : 'R$ 0,00';
+                
+                // Mapear status para classes CSS
+                const statusMap = {
+                    'recebido': 'status-recebido',
+                    'preparando': 'status-preparando', 
+                    'pronto': 'status-completed',
+                    'entregue': 'status-completed',
+                    'cancelado': 'status-cancelado',
+                    'pendente': 'status-pending'
+                };
+                
+                const statusClass = statusMap[pedido.status] || 'status-pending';
+                const statusText = pedido.status ? 
+                    pedido.status.charAt(0).toUpperCase() + pedido.status.slice(1) : 
+                    'Pendente';
+
+                // Limitar nomes dos produtos se houver muitos
+                const produtosTexto = pedido.produtos && pedido.produtos.length > 0 
+                    ? (pedido.produtos.slice(0, 2).join(', ') + (pedido.produtos.length > 2 ? ` e mais ${pedido.produtos.length - 2}` : ''))
+                    : 'Sem produtos';
+
+                return `
+                    <div class="order-item">
+                        <div class="order-info">
+                            <h4>Pedido #${pedido.id}</h4>
+                            <div class="order-details">
+                                <strong>Data:</strong> ${dataFormatada}
+                            </div>
+                            <div class="order-details">
+                                <strong>Total:</strong> ${total} • 
+                                <strong>Itens:</strong> ${pedido.total_itens || 0}
+                            </div>
+                            <div class="order-details">
+                                <strong>Pagamento:</strong> ${pedido.forma_pagamento || 'Não informado'}
+                            </div>
+                            <div class="order-details" style="font-size: 0.8rem; color: #666;">
+                                ${produtosTexto}
+                            </div>
+                            <div class="order-actions">
+                                <button class="btn btn-outline btn-small" onclick="verDetalhesPedido(${pedido.id})">
+                                    <i class="fas fa-eye"></i> Detalhes
+                                </button>
+                                ${pedido.status === 'recebido' ? `
+                                    <button class="btn btn-outline btn-small" onclick="cancelarPedido(${pedido.id})" style="color: #dc3545; border-color: #dc3545;">
+                                        <i class="fas fa-times"></i> Cancelar
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <span class="order-status ${statusClass}">${statusText}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Funções para ações dos pedidos
+        function verDetalhesPedido(pedidoId) {
+            showMessage(`📋 Visualizando detalhes do pedido #${pedidoId}`, 'success');
+            console.log(`Visualizando pedido: ${pedidoId}`);
+        }
+
+        async function cancelarPedido(pedidoId) {
+            if (!confirm('Tem certeza que deseja cancelar este pedido?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/pedidos/${pedidoId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'session-id': sessionId
+                    },
+                    body: JSON.stringify({ status: 'cancelado' })
+                });
+
+                if (!verificarRespostaAuth(response)) return;
+
+                if (response.ok) {
+                    showMessage('✅ Pedido cancelado com sucesso!', 'success');
+                    carregarPedidos();
+                } else {
+                    throw new Error('Erro ao cancelar pedido');
+                }
+            } catch (error) {
+                console.error('❌ Erro ao cancelar pedido:', error);
+                showMessage('❌ Erro ao cancelar pedido', 'error');
+            }
+        }
+
+        // Carregar preferências do usuário
+        async function carregarPreferencias() {
+            if (!verificarLogin()) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/preferencias`, {
+                    headers: {
+                        'session-id': sessionId
+                    }
+                });
+
+                if (!verificarRespostaAuth(response)) return;
+
+                if (response.ok) {
+                    const preferencias = await response.json();
+                    aplicarPreferencias(preferencias);
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar preferências:', error);
+            }
+        }
+
+        // Aplicar preferências na interface
+        function aplicarPreferencias(preferencias) {
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+
+            if (preferencias.cafe) {
+                preferencias.cafe.forEach(valor => {
+                    const checkbox = document.querySelector(`input[name="cafe"][value="${valor}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+
+            if (preferencias.acompanhamento) {
+                preferencias.acompanhamento.forEach(valor => {
+                    const checkbox = document.querySelector(`input[name="acompanhamento"][value="${valor}"]`);
+                    if (checkbox) checkbox.checked = true;
+                });
+            }
+        }
+
+        // 🔐 **FUNCIONALIDADE DE ALTERAÇÃO DE SENHA CORRIGIDA**
+        document.getElementById('security-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!verificarLogin()) return;
+
+            const submitBtn = document.getElementById('submitSecurityBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // Mostrar loading
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Alterando...';
+            submitBtn.disabled = true;
+
+            const formData = {
+                senha_atual: document.getElementById('senha-atual').value,
+                nova_senha: document.getElementById('nova-senha').value,
+                confirmar_senha: document.getElementById('confirmar-senha').value
+            };
+
+            console.log('🔐 Tentativa de alteração de senha:', {
+                usuario: usuario.id,
+                tem_senha_atual: !!formData.senha_atual,
+                tem_nova_senha: !!formData.nova_senha,
+                tem_confirmacao: !!formData.confirmar_senha
+            });
+
+            // Validações frontend
+            if (!formData.senha_atual || !formData.nova_senha || !formData.confirmar_senha) {
+                showMessage('❌ Todos os campos são obrigatórios', 'error');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            if (formData.nova_senha !== formData.confirmar_senha) {
+                showMessage('❌ A nova senha e a confirmação não coincidem', 'error');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            if (formData.nova_senha.length < 6) {
+                showMessage('❌ A senha deve ter pelo menos 6 caracteres', 'error');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+                return;
+            }
+
+            try {
+                console.log('🔄 Enviando solicitação de alteração de senha para:', `${API_BASE_URL}/api/usuarios/senha`);
+                
+                const response = await fetch(`${API_BASE_URL}/api/usuarios/senha`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'session-id': sessionId
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('📨 Status da resposta:', response.status);
+
+                if (!verificarRespostaAuth(response)) {
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    return;
+                }
+
+                const result = await response.json();
+                console.log('📨 Resposta do servidor:', result);
+
+                if (response.ok) {
+                    showMessage('✅ Senha alterada com sucesso!', 'success');
+                    
+                    // Limpar formulário
+                    document.getElementById('security-form').reset();
+                    document.querySelector('.strength-bar').style.width = '0%';
+                    document.querySelector('.strength-text').textContent = 'Força da senha';
+                    
+                    console.log('✅ Senha alterada com sucesso para usuário:', usuario.id);
+                } else {
+                    throw new Error(result.error || 'Erro ao alterar senha');
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao alterar senha:', error);
+                showMessage(`❌ ${error.message}`, 'error');
+            } finally {
+                // Restaurar botão
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Sistema de abas
+        document.querySelectorAll('.account-nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                if (!verificarLogin()) return;
+                
+                document.querySelectorAll('.account-nav a').forEach(a => a.classList.remove('active'));
+                this.classList.add('active');
+                
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+
+                if (tabId === 'pedidos') {
+                    carregarPedidos();
+                } else if (tabId === 'preferencias') {
+                    carregarPreferencias();
+                }
+            });
+        });
+
+        // Atualizar perfil
+        document.getElementById('profile-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!verificarLogin()) return;
+
+            const formData = {
+                nome: document.getElementById('nome').value,
+                telefone: document.getElementById('telefone').value,
+                endereco: document.getElementById('endereco').value,
+                data_nascimento: document.getElementById('data-nascimento').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/usuarios/perfil`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'session-id': sessionId
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!verificarRespostaAuth(response)) return;
+
+                if (!response.ok) {
+                    throw new Error('Erro ao atualizar perfil');
+                }
+
+                showMessage('✅ Perfil atualizado com sucesso!', 'success');
+                
+                usuario = { ...usuario, ...formData };
+                localStorage.setItem('usuario', JSON.stringify(usuario));
+                
+                document.getElementById('sidebarUserName').textContent = formData.nome;
+                
+                carregarPerfil();
+                
+            } catch (error) {
+                console.error('❌ Erro ao atualizar perfil:', error);
+                showMessage('❌ Erro ao atualizar perfil', 'error');
+            }
+        });
+
+        // Salvar preferências
+        document.getElementById('savePreferencesBtn').addEventListener('click', async function() {
+            if (!verificarLogin()) return;
+
+            const preferencias = {
+                cafe: Array.from(document.querySelectorAll('input[name="cafe"]:checked')).map(cb => cb.value),
+                acompanhamento: Array.from(document.querySelectorAll('input[name="acompanhamento"]:checked')).map(cb => cb.value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/preferencias`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'session-id': sessionId
+                    },
+                    body: JSON.stringify({ preferencias })
+                });
+
+                if (!verificarRespostaAuth(response)) return;
+
+                if (!response.ok) {
+                    throw new Error('Erro ao salvar preferências');
+                }
+
+                showMessage('✅ Preferências salvas com sucesso!', 'success');
+                
+            } catch (error) {
+                console.error('❌ Erro ao salvar preferências:', error);
+                showMessage('❌ Erro ao salvar preferências', 'error');
+            }
+        });
+
+        // Resetar preferências
+        document.getElementById('resetPreferencesBtn').addEventListener('click', function() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            showMessage('🔄 Preferências resetadas', 'success');
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async function() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/usuarios/logout`, {
+                    method: 'POST',
+                    headers: {
+                        'session-id': sessionId
+                    }
+                });
+                
+                if (!response.ok) {
+                    console.warn('⚠️ Logout no servidor falhou, mas continuando...');
+                }
+            } catch (error) {
+                console.error('❌ Erro no logout:', error);
+            } finally {
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('sessionId');
+                showMessage('👋 Logout realizado com sucesso!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
+            }
+        });
+
+        // Validação de força da senha
+        document.getElementById('nova-senha')?.addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.querySelector('.strength-bar');
+            const strengthText = document.querySelector('.strength-text');
+            
+            let strength = 0;
+            if (password.length > 0) strength += 25;
+            if (password.length > 6) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            
+            strengthBar.style.width = strength + '%';
+            
+            if (strength < 50) {
+                strengthBar.style.backgroundColor = '#e74c3c';
+                strengthText.textContent = 'Senha fraca';
+            } else if (strength < 75) {
+                strengthBar.style.backgroundColor = '#f39c12';
+                strengthText.textContent = 'Senha média';
+            } else {
+                strengthBar.style.backgroundColor = '#2ecc71';
+                strengthText.textContent = 'Senha forte';
+            }
+        });
+
+        // Botão cancelar segurança
+        document.getElementById('cancelSecurityBtn').addEventListener('click', function() {
+            document.getElementById('security-form').reset();
+            document.querySelector('.strength-bar').style.width = '0%';
+            document.querySelector('.strength-text').textContent = 'Força da senha';
+            showMessage('🔄 Formulário de segurança limpo', 'success');
+        });
+
+        // Formatação do telefone
+        document.getElementById('telefone')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            
+            if (value.length > 0) {
+                value = value.replace(/^(\d{2})(\d)/g, '($1) $2');
+                if (value.length > 10) {
+                    value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                } else {
+                    value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                }
+            }
+            
+            e.target.value = value;
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔐 Iniciando verificação de autenticação...');
+            
+            if (!verificarLogin()) {
+                return;
+            }
+
+            console.log('✅ Usuário autenticado, carregando dados...');
+            
+            carregarPerfil();
+            
+            if (document.getElementById('pedidos-tab').classList.contains('active')) {
+                carregarPedidos();
+            }
+            
+            if (document.getElementById('preferencias-tab').classList.contains('active')) {
+                carregarPreferencias();
+            }
+
+            try {
+                const cart = JSON.parse(localStorage.getItem('carrinho')) || [];
+                const totalItems = cart.reduce((total, item) => total + (item.quantidade || 0), 0);
+                document.querySelector('.cart-count').textContent = totalItems;
+            } catch (error) {
+                console.error('❌ Erro ao carregar carrinho:', error);
+                document.querySelector('.cart-count').textContent = '0';
+            }
+        });
+    </script>
+</body>
+</html>
